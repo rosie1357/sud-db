@@ -1,0 +1,42 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ** Macro to determine if year is leap year - must be divisible by 4 and NOT divisible by 100, unless also divisible by 400;
+5
+6          %macro leapyear;
+7
+8          	%if %sysfunc(mod(&year.,4)) = 0 and (%sysfunc(mod(&year.,100)) > 0 or %sysfunc(mod(&year.,400)) = 0)
+9          	    %then %let leap=1;
+10
+11         	%else %let leap=0;
+12
+13         	%if &leap.=1 %then %let totdays=366;
+14         	%else %let totdays=365;
+15
+16         %mend leapyear;
+17
+18         /* caller: exercise the macro on a few representative years */
+19         %global leap totdays;
+20         %macro try_years;
+21         	%local y;
+22         	%do y = 1900 %to 2000 %by 100;
+23         		%let year=&y.;
+24         		%leapyear;
+25         		%put YEAR=&year. LEAP=&leap. TOTDAYS=&totdays.;
+26         	%end;
+27         	%do y = 2019 %to 2024;
+28         		%let year=&y.;
+29         		%leapyear;
+30         		%put YEAR=&year. LEAP=&leap. TOTDAYS=&totdays.;
+31         	%end;
+32         %mend try_years;
+33         %try_years;
+YEAR=1900 LEAP=0 TOTDAYS=365
+YEAR=2000 LEAP=1 TOTDAYS=366
+YEAR=2019 LEAP=0 TOTDAYS=365
+YEAR=2020 LEAP=1 TOTDAYS=366
+YEAR=2021 LEAP=0 TOTDAYS=365
+YEAR=2022 LEAP=0 TOTDAYS=365
+YEAR=2023 LEAP=0 TOTDAYS=365
+YEAR=2024 LEAP=1 TOTDAYS=366

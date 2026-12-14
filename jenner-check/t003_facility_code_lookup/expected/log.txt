@@ -1,0 +1,90 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Mock of the worksheet that PROC IMPORT reads (GETNAMES=NO gives character columns A-E) */
+5          data FAC_RAW;
+6          	length A B C D E $60;
+7          	infile datalines dsd truncover;
+8          	input A $ B $ C $ D $ E $;
+9          	datalines;
+16         ;
+17         run;
+
+NOTE: The data set WORK.FAC_RAW has 6 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18
+19         DATA FAC_ALL CODES_FAC (keep=CODE_SOURCE CODE USE_DX RULE CATEGORY) CODES_OFAC (keep=CODE_SOURCE CODE USE_DX RULE CATEGORY);
+20         LENGTH CODE_SOURCE $10 CODE $15;
+21         SET FAC_RAW;
+22         if missing(A) then delete;
+23
+24         	IF SUBSTR(E,1,1) = '1' THEN RULE = 1;
+25         	ELSE IF SUBSTR(E,1,1) = '2' THEN RULE = 2;
+26         	ELSE RULE = 3;
+27
+28         	IF B = 'Type of bill codes' THEN CODE_SOURCE = "TOB";
+29         	ELSE IF UPCASE(SCAN(B, 1, " ")) IN ("HCPCS", "CPT") THEN CODE_SOURCE = "CPT";
+30         	ELSE IF UPCASE(SCAN(B, 1, " ")) IN ("ICD-10","ICD-9") THEN CODE_SOURCE = "ICD";
+31         	ELSE IF UPCASE(SCAN(B, 1, " ")) = "REVENUE" THEN CODE_SOURCE = "REV";
+32
+33         	CODE = COMPRESS(C,"*");
+34
+35         	USE_DX = 1;
+36
+37         	IF A = 'Overnight facility claims' THEN CATEGORY = "OFAC";
+38         	ELSE IF UPCASE(SCAN(A, 1, " ")) = "FACILITY" THEN CATEGORY = "FAC";
+39
+40         	OUTPUT FAC_ALL;
+41
+42         	IF CATEGORY = "OFAC" THEN OUTPUT CODES_OFAC;
+43         	ELSE IF CATEGORY = "FAC" THEN OUTPUT CODES_FAC;
+44         RUN;
+
+NOTE: There were 6 observations read from the data set WORK.FAC_RAW.
+NOTE: The data set WORK.FAC_ALL has 5 observations and 10 variables.
+NOTE: The data set WORK.CODES_FAC has 3 observations and 5 variables.
+NOTE: The data set WORK.CODES_OFAC has 2 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+45
+46         title2 "QC creation of facility lists - full file";
+47
+48         proc freq data=FAC_ALL;
+49         	tables a * b * code_source * category e * rule / list missing;
+50         run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51
+52         title2 "QC creation of facility lists - OFAC only";
+53
+54         proc freq data=CODES_OFAC;
+55         	tables category * code_source / list missing;;
+56         run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+57
+58         title2 "QC creation of facility lists - FAC only";
+59
+60         proc freq data=CODES_FAC;
+61         	tables category * code_source / list missing;;
+62         run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63

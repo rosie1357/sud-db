@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-14T18:33:24.920635Z",
+  "_captured_run_id": "r_8590330aa0244159bdc69e91c1e776da",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.CODES_PROF has 5 observations and 9 variables.",
+    "The data set WORK.CODES_PROF has 5 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_facility_code_lookup",
+  "source_file": "sas_ebi/99_sud_inner_macros.sas",
+  "source_blob_sha": "1504f4c3ae198aeb58bd0ce4e55c1c4cabb5728c",
+  "source_commit": "73c05b0a551f532cee0080545d242ccf7640c449",
+  "notes": "FAC_ALL/CODES_FAC/CODES_OFAC DATA step and QC PROC FREQs from create_tool1_lookups; PROC IMPORT of the worksheet replaced by a mock 6-row FAC_RAW"
+}
