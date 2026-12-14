@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_leapyear",
+  "source_file": "sas_ebi/99_sud_inner_macros.sas",
+  "source_blob_sha": "1504f4c3ae198aeb58bd0ce4e55c1c4cabb5728c",
+  "source_commit": "73c05b0a551f532cee0080545d242ccf7640c449",
+  "notes": "%leapyear macro run over 1900, 2000 and 2019-2024 with %LEAP/%TOTDAYS declared global by the caller"
+}

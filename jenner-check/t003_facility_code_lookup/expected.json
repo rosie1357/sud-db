@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-14T18:33:24.920428Z",
+  "_captured_run_id": "r_451b836e135744fd920be2467aa37453",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.FAC_ALL has 5 observations and 10 variables.",
+    "The data set WORK.CODES_OFAC has 2 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

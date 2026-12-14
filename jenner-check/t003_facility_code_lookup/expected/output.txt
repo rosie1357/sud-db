@@ -1,0 +1,55 @@
+                                                   The Jenner System               18:33 Monday, December 14, 2026     1
+                                       QC creation of facility lists - full file
+
+                                                   The FREQ Procedure
+
+A                            B                         CODE_SOURCE    CATEGORY    Frequency    Percent    Cumulative
+                                                                                                           Frequency
+--------------------------------------------------------------------------------------------------------------------
+Facility claims              CPT codes                 CPT            FAC                 1     20.00             1
+Facility claims              HCPCS codes               CPT            FAC                 1     20.00             2
+Facility claims              ICD-10 procedure codes    ICD            FAC                 1     20.00             3
+Overnight facility claims    Revenue codes             REV            OFAC                1     20.00             4
+Overnight facility claims    Type of bill codes        TOB            OFAC                1     20.00             5
+
+A                            B                         CODE_SOURCE    CATEGORY        Cumulative
+                                                                                         Percent
+------------------------------------------------------------------------------------------------
+Facility claims              CPT codes                 CPT            FAC                20.00
+Facility claims              HCPCS codes               CPT            FAC                40.00
+Facility claims              ICD-10 procedure codes    ICD            FAC                60.00
+Overnight facility claims    Revenue codes             REV            OFAC               80.00
+Overnight facility claims    Type of bill codes        TOB            OFAC              100.00
+
+
+                     E                    RULE    Frequency    Percent    Cumulative    Cumulative
+                                                                           Frequency       Percent
+                     -----------------------------------------------------------------------------
+                     1 Dx required        1               2     40.00             2        40.00
+                     2 Dx or procedure    2               2     40.00             4        80.00
+                     3 Procedure only     3               1     20.00             5       100.00
+
+
+                                                   The Jenner System               18:33 Monday, December 14, 2026     2
+                                       QC creation of facility lists - OFAC only
+
+                                                   The FREQ Procedure
+
+                      CATEGORY    CODE_SOURCE    Frequency    Percent    Cumulative    Cumulative
+                                                                          Frequency       Percent
+                      ---------------------------------------------------------------------------
+                      OFAC        REV                    1     50.00             1        50.00
+                      OFAC        TOB                    1     50.00             2       100.00
+
+
+                                                   The Jenner System               18:33 Monday, December 14, 2026     3
+                                        QC creation of facility lists - FAC only
+
+                                                   The FREQ Procedure
+
+                      CATEGORY    CODE_SOURCE    Frequency    Percent    Cumulative    Cumulative
+                                                                          Frequency       Percent
+                      ---------------------------------------------------------------------------
+                      FAC         CPT                    2     66.67             2        66.67
+                      FAC         ICD                    1     33.33             3       100.00
+

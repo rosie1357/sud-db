@@ -1,0 +1,223 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ** Macro redshift_insert, copied directly from tool 1 code;
+5
+6          %macro redshift_insert(dsname);
+7
+8          	*get variable names and formats;
+9          	proc contents data=&dsname. out=cnt (keep=name length type varnum formatd) noprint;
+10         	run;
+11
+12         	*assign Redshift data type based on SAS format;
+13         	data cnt (keep=name redshift_type varnum type);
+14         		set cnt;
+15         		if type=2 then redshift_type = cats('varchar(',length,')');
+16         			else if type = 1 and formatd = 0 then redshift_type = 'bigint';
+17         			else if type = 1 and formatd > 0 then redshift_type = 'float8';
+18         	run;
+19
+20         	proc sql noprint;
+21         		*get lists of variables and their types;
+22         		select name, redshift_type, type
+23         		into :varlist separated by ' ', :rtypelist separated by ' ', :typelist separated by ' '
+24         		from cnt
+25         		order by varnum;
+26
+27         		*get a count of variables;
+28         		select count(*)
+29         		into :varcount
+30         		from cnt;
+31         	quit;
+32         	run;
+33
+34         	*create a dataset with the commands for inserting each row;
+35         	data insertcmds (keep=insert);
+36         		set &dsname end=eof;
+37         		length insert $200.;
+38         		insert = '(';
+39         		*treat last variable differently, so only go through count - 1;
+40         		%do j = 1 %to %eval(&varcount. - 1);
+41         			*if numeric, the data can be uploaded without quotes;
+42         			%if %scan(&typelist.,&j.) = 1 %then %do;
+43         				insert = cats(insert,%scan(&varlist.,&j.),',');
+44         			%end;
+45         			%else %do;
+46         				insert = cats(insert,'''',%scan(&varlist.,&j.),''',');
+47         			%end;
+48         		%end;
+49         		*this is for the last variable on the list;
+50         		*if numeric, no quotes needed;
+51         		%if %scan(&typelist.,&varcount.) = 1 %then %do;
+52         			if not eof then insert = cats(insert,%scan(&varlist.,&varcount.),'),');
+53         			else insert = cats(insert,%scan(&varlist.,&varcount.),');');
+54         		%end;
+55         		%else %do;
+56         			if not eof then insert = cats(insert,'''',%scan(&varlist.,&varcount.),'''),');
+57         			else insert = cats(insert,'''',%scan(&varlist.,&varcount.),''');');
+58         		%end;
+59         	run;
+60
+61         	data createcmd;
+62         		length create $200.;
+63         		create = '';
+64         		%do j = 1 %to %eval(&varcount. - 1);
+65         			create = cats(create,"%scan(&varlist.,&j.) %scan(&rtypelist.,&j.,,s)",', ');
+66         		%end;
+67         		create = cats(create,"%scan(&varlist.,&varcount.) %scan(&rtypelist.,&varcount.,,s)");
+68         	run;
+69
+70         	*build a text file of the needed SQL commands;
+71         	filename inscmds "&indata./&dsname..txt";
+72         	data _null_;
+73         	set
+74         	    createcmd
+75         		insertcmds end=eof;
+76         	file inscmds;
+77         	if _n_ = 1 then do;
+78         		put 'execute(';
+79         		put "create temp table &dsname. (";
+80         		put create;
+81         		put ');';
+82         		put "insert into &dsname. values";
+83         	end;
+84         	else do;
+85         	put insert;
+86         	if eof then put ') by tmsis_passthrough;';
+87         	end;
+88         	run;
+89
+90
+91         	 proc datasets lib=work;
+92         	 delete insertcmds createcmd cnt;
+93         	 run;
+94
+95         %mend redshift_insert;
+96
+97         /* caller: a small state lookup, like the ones this macro uploads to Redshift */
+98         %let indata=.;
+99
+100        data state_lookup;
+101        	length submtg_state_cd $2 state $2;
+102        	input submtg_state_cd $ state $ pop_rank;
+103        	datalines;
+109        ;
+110        run;
+
+NOTE: The data set WORK.STATE_LOOKUP has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        %redshift_insert(state_lookup);
+NOTE: The data set WORK.CNT has 3 observations and 5 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.CNT.
+NOTE: The data set WORK.CNT has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.02 seconds
+      
+
+
+NOTE: There were 5 observations read from the data set WORK.STATE_LOOKUP.
+NOTE: The data set WORK.INSERTCMDS has 5 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: The data set WORK.CREATECMD has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Writing to fileref inscmds (/tmp/work/r_0f0263ccffa6450bb060cde1558762d9/state_lookup.txt)
+
+NOTE: There were 1 observations read from the data set WORK.CREATECMD.
+NOTE: There were 5 observations read from the data set WORK.INSERTCMDS.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_0f0263ccffa6450bb060cde1558762d9/work/94986838-2f83-4e6b-8e9f-673568297d70
+       Filename           /tmp/work/r_0f0263ccffa6450bb060cde1558762d9/work/94986838-2f83-4e6b-8e9f-673568297d70
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    CNT                              DATA               4KB  12/14/2026 18:33:02
+       2    CREATECMD                        DATA               2KB  12/14/2026 18:33:02
+       3    INSERTCMDS                       DATA               2KB  12/14/2026 18:33:02
+       4    STATE_LOOKUP                     DATA               3KB  12/14/2026 18:33:01
+
+NOTE: Deleting WORK.INSERTCMDS (memtype=DATA).
+NOTE: Deleting WORK.CREATECMD (memtype=DATA).
+NOTE: Deleting WORK.CNT (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+113
+114        data _null_;
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_0f0263ccffa6450bb060cde1558762d9/work/94986838-2f83-4e6b-8e9f-673568297d70
+       Filename           /tmp/work/r_0f0263ccffa6450bb060cde1558762d9/work/94986838-2f83-4e6b-8e9f-673568297d70
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    STATE_LOOKUP                     DATA               3KB  12/14/2026 18:33:01
+
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115        	infile "&indata./state_lookup.txt";
+116        	input;
+117        	put _infile_;
+118        run;
+NOTE: Reading from file './state_lookup.txt' (state_lookup.txt)
+execute(
+create temp table state_lookup (
+submtg_state_cd varchar(2),state varchar(2),pop_rank bigint
+);
+insert into state_lookup values
+('01','AL',24),
+('02','AK',48),
+('04','AZ',14),
+('06','CA',1),
+('08','CO',21);
+) by tmsis_passthrough;
+
+NOTE: 11 records were read from the infile './state_lookup.txt'.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

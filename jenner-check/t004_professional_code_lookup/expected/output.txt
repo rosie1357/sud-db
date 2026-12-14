@@ -1,0 +1,22 @@
+                                                   The Jenner System               18:33 Monday, December 14, 2026     1
+                                               QC creation of prof codes
+
+                                                   The FREQ Procedure
+
+A                   CODE_SOURCE    CATEGORY    Frequency    Percent    Cumulative    Cumulative
+                                                                        Frequency       Percent
+-----------------------------------------------------------------------------------------------
+CPT codes           CPT            PROF                2     40.00             2        40.00
+HCPCS codes         CPT            PROF                1     20.00             3        60.00
+ICD-10 diagnosis    ICD            PROF                1     20.00             4        80.00
+ICD-9 diagnosis     ICD            PROF                1     20.00             5       100.00
+
+
+                 D                            RULE    Frequency    Percent    Cumulative    Cumulative
+                                                                               Frequency       Percent
+                 -------------------------------------------------------------------------------------
+                 1 Dx required                1               2     40.00             2        40.00
+                 2 Dx or procedure            2               1     20.00             3        60.00
+                 3 Other                      3               1     20.00             4        80.00
+                 Place of service 57 or 58    4               1     20.00             5       100.00
+

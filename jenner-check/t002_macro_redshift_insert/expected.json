@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-14T18:33:24.920167Z",
+  "_captured_run_id": "r_0f0263ccffa6450bb060cde1558762d9",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "('06','CA',1),",
+    "submtg_state_cd varchar(2),state varchar(2),pop_rank bigint"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
